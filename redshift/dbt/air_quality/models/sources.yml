@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: staging
+    database: dev
+    schema: staging
+    description: Cleaned Redshift staging tables loaded by the Glue clean-to-Redshift job.
+    tables:
+      - name: stg_location
+        description: Cleaned location metadata from OpenAQ, preserving source rows without deduplication.
+        columns:
+          - name: location_id
+            tests:
+              - not_null
+      - name: stg_sensor
+        description: Cleaned sensor and parameter metadata from OpenAQ, preserving source rows without deduplication.
+        columns:
+          - name: sensor_id
+            tests:
+              - not_null
+      - name: stg_measurement
+        description: Cleaned measurement readings from OpenAQ, preserving source rows without deduplication.
+        columns:
+          - name: sensor_id
+            tests:
+              - not_null
+          - name: datetime_utc

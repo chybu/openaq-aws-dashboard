@@ -1,0 +1,24 @@
+name: air_quality
+version: 1.0.0
+config-version: 2
+
+profile: air_quality
+
+model-paths:
+  - models
+
+target-path: target
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  air_quality:
+    +persist_docs:
+      relation: true
+      columns: false
+    marts:
+      core:
+        +materialized: table
+      analytics:
+        +materialized: table

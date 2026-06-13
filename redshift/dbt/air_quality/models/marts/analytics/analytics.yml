@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: mart_air_quality_daily
+    description: Dashboard-ready daily air-quality metrics joined to location, sensor, and parameter context.
+    config:
+      materialized: incremental
+      unique_key:
+        - measurement_date
+        - location_id
+        - sensor_id
+        - parameter_id
+      incremental_strategy: merge
+    columns:
+      - name: measurement_date
+        tests:
+          - not_null
+      - name: location_id
+        tests:
+          - not_null
+      - name: sensor_id
+        tests:
+          - not_null
+      - name: parameter_id
+        tests:
+          - not_null
+      - name: country_code
+      - name: country_name
+      - name: locality
+      - name: location_name
+      - name: timezone
+      - name: latitude
+      - name: longitude
+      - name: provider_name
+      - name: owner_name
+      - name: sensor_name
+      - name: parameter_name
+      - name: parameter_units
+      - name: parameter_group
+      - name: reading_count
+      - name: valid_reading_count
+      - name: invalid_reading_count
+      - name: avg_value
+      - name: min_value
+      - name: max_value
+      - name: last_seen_at
+      - name: processing_time

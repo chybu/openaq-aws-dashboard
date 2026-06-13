@@ -1,0 +1,171 @@
+version: 2
+
+models:
+  - name: dim_location
+    description: One row per monitoring location that has at least one valid measurement timestamp.
+    config:
+      materialized: incremental
+      unique_key: location_id
+      incremental_strategy: merge
+    columns:
+      - name: location_id
+        tests:
+          - not_null
+          - unique
+      - name: location_name
+      - name: locality
+      - name: timezone
+      - name: country_id
+      - name: country_code
+      - name: country_name
+      - name: latitude
+      - name: longitude
+      - name: is_valid_coordinate
+      - name: is_mobile
+      - name: is_monitor
+      - name: provider_id
+      - name: provider_name
+      - name: owner_id
+      - name: owner_name
+      - name: last_seen_utc
+      - name: processing_time
+
+  - name: dim_parameter
+    description: One row per air-quality measurement parameter, with current parameter metadata.
+    config:
+      materialized: incremental
+      unique_key: parameter_id
+      incremental_strategy: merge
+    columns:
+      - name: parameter_id
+        tests:
+          - not_null
+          - unique
+      - name: parameter_name
+        tests:
+          - not_null
+      - name: parameter_units
+      - name: parameter_display_name
+      - name: parameter_group
+      - name: processing_time
+
+  - name: dim_sensor
+    description: One row per sensor that has at least one valid measurement timestamp.
+    config:
+      materialized: incremental
+      unique_key: sensor_id
+      incremental_strategy: merge
+    columns:
+      - name: sensor_id
+        tests:
+          - not_null
+          - unique
+      - name: location_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_id
+      - name: parameter_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parameter')
+                field: parameter_id
+      - name: sensor_name
+      - name: last_seen_at
+      - name: processing_time
+
+  - name: fact_measurement
+    description: One row per sensor measurement timestamp, enriched with the sensor parameter.
+    config:
+      materialized: incremental
+      unique_key:
+        - sensor_id
+        - datetime_utc
+      incremental_strategy: merge
+    columns:
+      - name: sensor_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sensor')
+                field: sensor_id
+      - name: location_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_id
+      - name: parameter_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parameter')
+                field: parameter_id
+      - name: datetime_utc
+        tests:
+          - not_null
+      - name: datetime_local
+      - name: measurement_date
+      - name: measurement_hour
+      - name: year
+      - name: month
+      - name: day
+      - name: hour
+      - name: value
+      - name: is_valid_measurement
+      - name: invalid_reason
+      - name: latitude
+      - name: longitude
+      - name: is_valid_coordinate
+      - name: processing_timestamp
+
+  - name: fact_measurement_daily
+    description: One row per measurement date, location, sensor, and parameter with daily reading aggregates.
+    config:
+      materialized: incremental
+      unique_key:
+        - measurement_date
+        - location_id
+        - sensor_id
+        - parameter_id
+      incremental_strategy: merge
+    columns:
+      - name: measurement_date
+        tests:
+          - not_null
+      - name: location_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_id
+      - name: sensor_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sensor')
+                field: sensor_id
+      - name: parameter_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parameter')
+                field: parameter_id
+      - name: reading_count
+      - name: valid_reading_count
+      - name: invalid_reading_count
+      - name: avg_value
+      - name: min_value
+      - name: max_value
+      - name: last_seen_at
+      - name: processing_time

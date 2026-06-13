@@ -1,0 +1,23 @@
+# Local editor settings
+.vscode/
+.DS_Store
+
+# Local Codex instructions
+AGENTS.md
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Python bytecode and cache directories
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated logs and build artifacts
+logs/
+airflow/logs/
+redshift/dbt/**/logs/
+redshift/dbt/**/target/
+redshift/dbt/**/dbt_packages/
